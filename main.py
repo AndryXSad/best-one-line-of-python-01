@@ -26,11 +26,18 @@ import os
 LINE = "print((lambda s:int(''.join(str(int(c,36))for c in s[4:]+s[:4]))%97==1)('GB29NWBK60161331926819'))"
 
 
-def main() -> None:
-    if "\n" in LINE or "\r" in LINE:
+def validate(line: str) -> None:
+    """Reject control characters and enforce the 1-500 character gate."""
+    if any(ord(c) < 32 or ord(c) == 127 for c in line):
+        raise ValueError("entry must not contain control characters")
+    if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
-    if not 1 <= len(LINE) <= 500:
-        raise ValueError("entry must be 1-500 characters, got %d" % len(LINE))
+    if not 1 <= len(line) <= 500:
+        raise ValueError("entry must be 1-500 characters, got %d" % len(line))
+
+
+def main() -> None:
+    validate(LINE)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8", newline="") as f:
